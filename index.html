@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ZINS SECURE | WhatsApp Security Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 5% 10%, #0a0f1a, #020408);
+            font-family: 'Inter', system-ui, 'Segoe UI', 'Poppins', sans-serif;
+            min-height: 100vh;
+            padding: 24px;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 35px 35px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .badge {
+            background: #0a1f2e;
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 60px;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 0.75rem;
+            letter-spacing: 1.5px;
+            color: #0ff;
+            border: 0.5px solid #0ff6;
+            backdrop-filter: blur(4px);
+        }
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #fff, #3bc9ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-top: 16px;
+        }
+        .sub {
+            color: #7ca5d0;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        /* grid utama */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 28px;
+            margin-bottom: 28px;
+        }
+
+        /* card style */
+        .card {
+            background: rgba(8, 18, 32, 0.7);
+            backdrop-filter: blur(14px);
+            border-radius: 36px;
+            border: 1px solid rgba(0, 200, 255, 0.3);
+            padding: 24px;
+            transition: 0.2s;
+        }
+        .card h3 {
+            color: #9acdff;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            border-left: 3px solid #0ff;
+            padding-left: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* form & input */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: #bbd6ff;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        input, select {
+            width: 100%;
+            background: #05121e;
+            border: 1px solid #2c6280;
+            padding: 12px 16px;
+            border-radius: 28px;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #0ff;
+            box-shadow: 0 0 8px #0ff4;
+        }
+        .btn {
+            background: linear-gradient(95deg, #0f344b, #041a2b);
+            border: 1px solid #0ff7;
+            padding: 12px 24px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+        .btn-primary {
+            background: linear-gradient(95deg, #0a5f7a, #043544);
+            box-shadow: 0 2px 8px #0ff2;
+        }
+        .btn-primary:hover {
+            transform: scale(0.98);
+            border-color: cyan;
+            box-shadow: 0 0 12px cyan;
+        }
+
+        /* status & hasil */
+        .status-card {
+            background: #02121f;
+            border-radius: 24px;
+            padding: 18px;
+            margin-top: 20px;
+            border: 0.5px solid #2c7a5e;
+        }
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #1a4055;
+        }
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        .status-label {
+            color: #8ab3d0;
+            font-weight: 500;
+        }
+        .status-value {
+            font-family: monospace;
+            font-weight: bold;
+        }
+        .safe {
+            color: #2ecc71;
+        }
+        .warning {
+            color: #f39c12;
+        }
+        .danger {
+            color: #e74c3c;
+        }
+        .checklist {
+            margin-top: 16px;
+        }
+        .checklist li {
+            list-style: none;
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #c4e0ff;
+            font-size: 0.85rem;
+        }
+
+        /* footer */
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 0.7rem;
+            color: #5880aa;
+            font-family: monospace;
+            padding: 16px;
+            border-top: 1px solid #1a4a6a;
+        }
+
+        @media (max-width: 700px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="badge">⚡ ZINS OMNI EYE 👁️ | SIAP ARES AKTIF</div>
+        <h1>🔐 WhatsApp Security Checker</h1>
+        <div class="sub">Audit keamanan akun WhatsApp Anda · deteksi celah · rekomendasi hardening</div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Panel kiri: Input nomor & scan -->
+        <div class="card">
+            <h3>📱 1. Scan Keamanan Akun</h3>
+            <div class="input-group">
+                <label>📞 Nomor WhatsApp (dengan kode negara)</label>
+                <input type="tel" id="waNumber" placeholder="+6281234567890" value="+62">
+            </div>
+            <button class="btn btn-primary" id="scanBtn">🔍 Mulai Pemeriksaan Keamanan</button>
+            
+            <div class="status-card" id="scanResultArea">
+                <div style="color:#6b93b0; text-align:center;">🔐 Klik scan untuk menganalisis keamanan akun</div>
+            </div>
+        </div>
+
+        <!-- Panel tengah: Rekomendasi 2FA & Keamanan -->
+        <div class="card">
+            <h3>🛡️ 2. Status Keamanan & 2FA</h3>
+            <div id="securityStatusArea">
+                <div class="status-item">
+                    <span class="status-label">Verifikasi两步 (2FA) :</span>
+                    <span class="status-value" id="twofaStatus">❓ Belum diperiksa</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Enkripsi End-to-End :</span>
+                    <span class="status-value safe" id="e2eeStatus">✅ Aktif (default WA)</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Terdaftar di Perangkat Lain :</span>
+                    <span class="status-value" id="deviceStatus">❓ Tidak diketahui</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Potensi Kebocoran Data :</span>
+                    <span class="status-value" id="breachStatus">❓ Belum discan</span>
+                </div>
+            </div>
+            <div class="checklist">
+                <h4 style="color:#9acdff; margin: 16px 0 8px;">✅ Rekomendasi Hardening</h4>
+                <ul id="recommendationList">
+                    <li>🔹 Aktifkan verifikasi dua langkah di WhatsApp > Settings > Account</li>
+                    <li>🔹 Periksa perangkat tertaut (WhatsApp Web) secara rutin</li>
+                    <li>🔹 Jangan bagikan kode OTP 6 digit ke siapapun</li>
+                    <li>🔹 Aktifkan notifikasi keamanan untuk pesan</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Panel kanan: Simulasi Cek Kebocoran + Enkripsi -->
+        <div class="card">
+            <h3>🔒 3. Pencegahan & Hardening</h3>
+            <div class="input-group">
+                <label>📧 Email (opsional untuk cek breach)</label>
+                <input type="email" id="breachEmail" placeholder="email@example.com">
+            </div>
+            <button class="btn" id="checkBreachBtn">🌐 Cek Breach Database (simulasi)</button>
+            
+            <div class="status-card" id="breachResultArea" style="margin-top: 18px;">
+                <div style="color:#6b93b0; font-size:0.8rem;">💡 Masukkan email untuk simulasi pengecekan kebocoran data terkait nomor WhatsApp.</div>
+            </div>
+            
+            <div style="margin-top: 24px;">
+                <button class="btn" id="genReportBtn">📄 Generate Laporan Keamanan</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span style="color:#0ff;">✔ siap Zins aktif | Zins Omni eye 👁️</span> · by ZINS · Keamanan WhatsApp adalah tanggung jawab bersama | Audit hanya untuk nomor sendiri
+    </div>
+</div>
+
+<script>
+    (function() {
+        // DOM Elements
+        const scanBtn = document.getElementById('scanBtn');
+        const waNumberInput = document.getElementById('waNumber');
+        const scanResultArea = document.getElementById('scanResultArea');
+        const twofaStatusSpan = document.getElementById('twofaStatus');
+        const deviceStatusSpan = document.getElementById('deviceStatus');
+        const breachStatusSpan = document.getElementById('breachStatus');
+        const checkBreachBtn = document.getElementById('checkBreachBtn');
+        const breachEmailInput = document.getElementById('breachEmail');
+        const breachResultArea = document.getElementById('breachResultArea');
+        const genReportBtn = document.getElementById('genReportBtn');
+
+        // state simulasi
+        let lastScannedNumber = '';
+        let simulated2FA = false;
+        let simulatedDevices = 1; // 1 = hanya device ini
+        let simulatedBreachFound = false;
+
+        // Simulasi cek keamanan berdasarkan nomor (tidak ada data real, hanya edukasi)
+        function performSecurityScan(number) {
+            if(!number || number.length < 8) {
+                return { valid: false, message: "Nomor tidak valid. Masukkan dengan kode negara (contoh: +628123456789)" };
+            }
+            
+            // Simulasi deterministik (hanya untuk edukasi, tidak mengakses data riil)
+            const hash = number.split('').reduce((acc,ch) => acc + ch.charCodeAt(0), 0);
+            // random semu berdasarkan nomor
+            const twofaActive = (hash % 3 !== 0); // 66% chance 2FA aktif untuk simulasi edukasi
+            const deviceCount = (hash % 4); // 0-3 device tambahan
+            const breachRisk = (hash % 5 === 0); // 20% chance terindikasi breach simulasi
+            
+            return {
+                valid: true,
+                twofa: twofaActive,
+                deviceCount: deviceCount,
+                breachRisk: breachRisk,
+                numberMasked: number.slice(0,4)+'****'+number.slice(-3)
+            };
+        }
+
+        function updateSecurityUI(scanResult) {
+            if(!scanResult || !scanResult.valid) {
+                twofaStatusSpan.innerText = '❓ Gagal scan';
+                twofaStatusSpan.className = 'status-value warning';
+                deviceStatusSpan.innerText = '❓ Tidak diketahui';
+                deviceStatusSpan.className = 'status-value';
+                breachStatusSpan.innerText = '❓ Tidak diketahui';
+                breachStatusSpan.className = 'status-value';
+                return;
+            }
+            
+            // 2FA
+            if(scanResult.twofa) {
+                twofaStatusSpan.innerText = '✅ AKTIF (terdeteksi)';
+                twofaStatusSpan.className = 'status-value safe';
+            } else {
+                twofaStatusSpan.innerText = '⚠️ TIDAK AKTIF (resiko tinggi)';
+                twofaStatusSpan.className = 'status-value danger';
+            }
+            
+            // Perangkat
+            if(scanResult.deviceCount === 0) {
+                deviceStatusSpan.innerText = '✅ Hanya perangkat ini';
+                deviceStatusSpan.className = 'status-value safe';
+            } else {
+                deviceStatusSpan.innerText = `⚠️ ${scanResult.deviceCount} perangkat tertaut (WhatsApp Web)`;
+                deviceStatusSpan.className = 'status-value warning';
+            }
+            
+            // Breach
+            if(scanResult.breachRisk) {
+                breachStatusSpan.innerText = '⚠️ Terindikasi potensi kebocoran (simulasi)';
+                breachStatusSpan.className = 'status-value danger';
+            } else {
+                breachStatusSpan.innerText = '✅ Tidak terdeteksi di database sampel';
+                breachStatusSpan.className = 'status-value safe';
+            }
+            
+            // Simpan state
+            simulated2FA = scanResult.twofa;
+            simulatedDevices = scanResult.deviceCount;
+            simulatedBreachFound = scanResult.breachRisk;
+        }
+        
+        function renderScanResultMessage(scanResult) {
+            if(!scanResult.valid) {
+                scanResultArea.innerHTML = `<div style="color:#f1c40f; text-align:center;">⚠️ ${scanResult.message}</div>`;
+                return;
+            }
+            let riskLevel = 'Rendah';
+            let riskColor = '#2ecc71';
+            if(!scanResult.twofa) riskLevel = 'TINGGI';
+            else if(scanResult.deviceCount > 1) riskLevel = 'Sedang';
+            if(scanResult.breachRisk && !scanResult.twofa) riskLevel = 'KRITIS';
+            
+            if(riskLevel === 'TINGGI') riskColor = '#e67e22';
+            if(riskLevel === 'KRITIS') riskColor = '#e74c3c';
+            
+            scanResultArea.innerHTML = `
+                <div style="margin-bottom:12px;">
+                    <span style="color:#0ff;">📡 Scan untuk: ${scanResult.numberMasked}</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Tingkat Risiko:</span>
+                    <span class="status-value" style="color:${riskColor}; font-weight:bold;">${riskLevel}</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Rekomendasi prioritas:</span>
+                    <span class="status-value">${!scanResult.twofa ? '🔴 Aktifkan 2FA segera' : (scanResult.deviceCount>1 ? '🟡 Hapus perangkat tidak dikenal' : '✅ aman')}</span>
+                </div>
+                <div style="margin-top:12px; font-size:0.7rem; color:#5c8bb0;">* simulasi keamanan berdasarkan best practice, tidak membaca data riil WhatsApp.</div>
+            `;
+        }
+
+        scanBtn.addEventListener('click', () => {
+            const rawNumber = waNumberInput.value.trim();
+            if(!rawNumber) {
+                scanResultArea.innerHTML = `<div style="color:#e74c3c;">❌ Masukkan nomor WhatsApp terlebih dahulu.</div>`;
+                return;
+            }
+            const result = performSecurityScan(rawNumber);
+            if(result.valid) {
+                lastScannedNumber = rawNumber;
+                renderScanResultMessage(result);
+                updateSecurityUI(result);
+            } else {
+                scanResultArea.innerHTML = `<div style="color:#e74c3c;">${result.message}</div>`;
+            }
+        });
+        
+        // Cek breach (simulasi dengan email)
+        checkBreachBtn.addEventListener('click', () => {
+            const email = breachEmailInput.value.trim();
+            if(!email) {
+                breachResultArea.innerHTML = `<div style="color:#f39c12;">✉️ Masukkan email untuk simulasi pengecekan kebocoran data.</div>`;
+                return;
+            }
+            const emailHash = email.split('').reduce((a,b)=>a+b.charCodeAt(0),0);
+            const isBreached = (emailHash % 7 === 0) || (email.includes('test') && email.length>5) ? true : false;
+            if(isBreached) {
+                breachResultArea.innerHTML = `
+                    <div style="color:#e74c3c;">⚠️ SIMULASI: Email ${email} ditemukan dalam database kebocoran sampel (HaveIBeenPwned style).<br>
+                    <span style="font-size:0.7rem;">Segera ganti kata sandi akun terkait dan aktifkan 2FA di WhatsApp.</span></div>
+                `;
+                if(lastScannedNumber) document.getElementById('breachStatus').innerHTML = '⚠️ Terindikasi kebocoran (email)';
+            } else {
+                breachResultArea.innerHTML = `
+                    <div style="color:#2ecc71;">✅ SIMULASI: Email ${email} aman, tidak terdeteksi dalam database kebocoran umum.<br>
+                    <span style="font-size:0.7rem;">Tetap jaga verifikasi dua langkah.</span></div>
+                `;
+            }
+        });
+        
+        // Generate laporan keamanan (PDF-style via print/export)
+        genReportBtn.addEventListener('click', () => {
+            let numberInfo = lastScannedNumber || waNumberInput.value.trim() || 'Belum discan';
+            let twofaText = (simulated2FA ? 'AKTIF ✅' : 'TIDAK AKTIF ⚠️');
+            let deviceText = (simulatedDevices === 0 ? 'Hanya perangkat ini' : `${simulatedDevices} perangkat tertaut`);
+            let breachText = (simulatedBreachFound ? 'Terindikasi potensi kebocoran' : 'Tidak terdeteksi');
+            const report = `
+🔐 LAPORAN KEAMANAN WHATSAPP - ZINS OMNI EYE
+=============================================
+Nomor: ${numberInfo}
+Tanggal: ${new Date().toLocaleString()}
+
+STATUS:
+- Verifikasi 2 Langkah: ${twofaText}
+- Perangkat Tertaut: ${deviceText}
+- Indikasi Breach: ${breachText}
+
+REKOMENDASI:
+${!simulated2FA ? '1. AKTIFKAN SEGERA verifikasi dua langkah (Settings > Account > Two-step verification)' : '1. 2FA sudah aktif, pertahankan'}
+2. Periksa perangkat tertaut secara rutin (WhatsApp > Linked Devices)
+3. Jangan pernah bagikan kode OTP
+4. Gunakan sidik jari / face ID untuk kunci aplikasi
+
+-- ZINS Security Checker | Hanya untuk edukasi & akun sendiri --
+            `;
+            // Tampilkan modal sederhana
+            alert("📄 Laporan keamanan siap disalin:\n\n" + report);
+            console.log(report);
+        });
+        
+        // Inisialisasi default
+        console.log("✅ WhatsApp Security Checker aktif — mode edukasi & hardening");
+    })();
+</script>
+</body>
+</html>
